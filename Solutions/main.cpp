@@ -1,6 +1,6 @@
 /**
  *    author: TomDev - Tran Hoang Quan
- *    created: 2026-09-02 20:04:44
+ *    created: 2026-11-01 00:02:21
  *    country: Vietnam - VNM
  *    repo: github.com/TomDevX/CP-Archive
  * ----------------------------------------------------------
@@ -69,102 +69,37 @@ void setup(){
 }
 
 // ----------------------- [ CONFIG & CONSTANTS ] -----------------------
-const int N = 1e6+2;
-
-int a[N];
-bool mark[N];
-bool sang[N];
+const int N = 1005;
+ll pref[N][N], a[N][N];
 
 // ----------------------- [ FUNCTIONS ] -----------------------
-void sieve(){
-    sang[0] = sang[1] = 1;
-    for(int i = 2; i * i < N; i++){
-        if(!sang[i]){
-            for(int j = i*i; j < N; j += i) sang[j] = 1;
-        }
-    }
-}
 
-ull binpow(ull a, ull b, ull mod){
-    ull res = 1;
-    a %= mod;
-    while(b > 0){
-        if (b & 1) res = (unsigned __int128)res * a % mod;
-        a = (unsigned __int128)a * a % mod;
-        b >>= 1;
-    }
-    return res;
-}
-
-bool test(ull n, ull a, ull m, int k){
-    ull x = binpow(a, m, n);
-    if(x == 1 || x == n - 1) return false;
-    for(int r = 1; r < k; r++){
-        x = (unsigned __int128)x * x % n;
-        if(x == n - 1) return false;
-    }
-    return true;
-}
-
-bool is_snt(ull n){
-    if(n < 2) return false;
-    if(n == 2 || n == 3) return true;
-    if(n % 2 == 0 || n % 3 == 0) return false;
-
-    int k = 0;
-    ull m = n - 1;
-    while(!(m & 1)){
-        m >>= 1;
-        k++;
-    }
-
-    for(int val : {2, 7, 61}){
-        if(n == val) return true;
-        if(test(n, val, m, k)) return false;
-    }
-
-    return true;
-}
 
 // ----------------------- [ MAIN ] -----------------------
 void __TomDev(){
-    int n,k;
-    cin >> n >> k;
-
-    for(int i = 1; i <= n; i++) cin >> a[i];
+    int n,m,q;
+    cin >> n >> m >> q;
 
     for(int i = 1; i <= n; i++){
-        if(a[i] < N) mark[i] = !sang[a[i]];
-        else mark[i] = is_snt(a[i]);
-    }
-
-    int l = 1;
-    int ans = 1e9, cnt = 0;
-    for(int r = 1; r <= n; r++){
-        cnt += mark[r];
-        while(cnt >= k){
-            if(mark[l] && cnt == k) break;
-            cnt -= mark[l];
-            l++;
-        }
-        if(cnt == k){
-            // if(ans > r-l+1){
-            //     cerr << l << ' ' << r << '\n';
-            // }
-            ans = min(ans, r - l + 1);
+        for(int j = 1; j <= m; j++){
+            cin >> a[i][j];
+            pref[i][j] = pref[i-1][j] + pref[i][j-1] - pref[i-1][j-1] + a[i][j];
         }
     }
 
-    cout << (ans == 1e9 ? -1 : ans) << '\n';
+    int r1,r2,c1,c2;
+    while(q--){
+        cin >> r1 >> c1 >> r2 >> c2;
+        cout << pref[r2][c2] - pref[r2][c1-1] - pref[r1-1][c2] + pref[r1-1][c1-1] << '\n';
+    }
 }
 
 int main(){
     fastio;
     setup();
-    sieve();
 
     int tc = 1;
-    cin >> tc;
+    //cin >> tc;
     for(int t = 1; t <= tc; t++)
     {
         __TomDev();
